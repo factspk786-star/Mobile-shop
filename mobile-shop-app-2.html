@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Mobile Shop Manager</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mobile Shop">
+<meta name="theme-color" content="#2f6fed">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%232f6fed'/%3E%3Ctext x='50' y='68' font-size='55' text-anchor='middle'%3E%F0%9F%93%B1%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%232f6fed'/%3E%3Ctext x='50' y='68' font-size='55' text-anchor='middle'%3E%F0%9F%93%B1%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f4f5f7; --card:#ffffff; --border:#e2e4e9; --border-strong:#c9cdd6;
+  --text:#1b1e26; --text2:#5b6072; --muted:#8a8f9c;
+  --accent:#2f6fed; --accent-bg:#eaf1fe;
+  --danger:#e5484d; --danger-bg:#fdeced;
+  --success:#1a9f5c; --success-bg:#e6f7ee;
+  --warning:#c9820a; --warning-bg:#fdf3e0;
+  --radius:10px;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  background:var(--bg); color:var(--text); padding-bottom:70px;
+}
+header{
+  background:var(--card); border-bottom:1px solid var(--border);
+  padding:14px 16px; position:sticky; top:0; z-index:20;
+  display:flex; align-items:center; justify-content:space-between;
+}
+header h1{font-size:18px; margin:0; font-weight:600;}
+header .sub{font-size:12px; color:var(--muted);}
+main{max-width:720px; margin:0 auto; padding:14px;}
+.page{display:none;}
+.page.active{display:block;}
+.card{
+  background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+  padding:14px; margin-bottom:12px;
+}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+.stat{
+  background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+  padding:12px; text-align:center;
+}
+.stat .num{font-size:20px; font-weight:700;}
+.stat .lbl{font-size:11px; color:var(--muted); margin-top:2px;}
+.stat.profit .num{color:var(--success);}
+.stat.expense .num{color:var(--danger);}
+.stat.net .num{color:var(--accent);}
+label{font-size:12px; color:var(--text2); display:block; margin:8px 0 4px;}
+input,select,textarea{
+  width:100%; padding:9px 10px; border:1px solid var(--border-strong); border-radius:8px;
+  font-size:14px; background:#fff; color:var(--text); font-family:inherit;
+}
+textarea{resize:vertical; min-height:50px;}
+button{
+  cursor:pointer; border:none; border-radius:8px; padding:10px 14px;
+  font-size:14px; font-weight:600; font-family:inherit;
+}
+.btn-primary{background:var(--accent); color:#fff; width:100%;}
+.btn-primary:active{opacity:0.85;}
+.btn-outline{background:#fff; border:1px solid var(--border-strong); color:var(--text);}
+.btn-danger{background:var(--danger-bg); color:var(--danger);}
+.btn-success{background:var(--success-bg); color:var(--success);}
+.btn-sm{padding:6px 10px; font-size:12px;}
+.row{display:flex; gap:8px;}
+.row > *{flex:1;}
+h2{font-size:15px; margin:0 0 10px;}
+h3{font-size:13px; margin:0 0 6px; color:var(--text2);}
+.item{
+  border:1px solid var(--border); border-radius:8px; padding:10px 12px; margin-bottom:8px;
+  background:#fbfbfc;
+}
+.item-top{display:flex; justify-content:space-between; align-items:flex-start; gap:8px;}
+.item-title{font-weight:600; font-size:14px;}
+.item-sub{font-size:12px; color:var(--muted); margin-top:2px;}
+.badge{
+  font-size:11px; padding:2px 8px; border-radius:20px; font-weight:600; white-space:nowrap;
+}
+.badge-stock{background:var(--warning-bg); color:var(--warning);}
+.badge-sold{background:var(--success-bg); color:var(--success);}
+.item-actions{display:flex; gap:6px; margin-top:8px;}
+.empty{text-align:center; color:var(--muted); padding:24px 10px; font-size:13px;}
+nav{
+  position:fixed; bottom:0; left:0; right:0; background:var(--card);
+  border-top:1px solid var(--border); display:flex; z-index:30;
+  max-width:720px; margin:0 auto; right:0;
+}
+.navwrap{position:fixed; bottom:0; left:0; right:0; z-index:30;}
+.navinner{max-width:720px; margin:0 auto; background:var(--card); border-top:1px solid var(--border); display:flex;}
+.navbtn{
+  flex:1; text-align:center; padding:8px 2px 10px; background:none; border:none;
+  color:var(--muted); font-size:10px; border-radius:0;
+}
+.navbtn .ic{font-size:18px; display:block; margin-bottom:2px;}
+.navbtn.active{color:var(--accent);}
+.searchbox{margin-bottom:10px;}
+.toast{
+  position:fixed; top:14px; left:50%; transform:translateX(-50%);
+  background:var(--text); color:#fff; padding:10px 18px; border-radius:8px;
+  font-size:13px; z-index:100; opacity:0; transition:opacity .25s; pointer-events:none;
+}
+.toast.show{opacity:1;}
+.tabbar{display:flex; gap:6px; margin-bottom:12px; overflow-x:auto; padding-bottom:2px;}
+.tabbtn{
+  padding:7px 12px; border-radius:20px; border:1px solid var(--border-strong);
+  background:#fff; font-size:12px; white-space:nowrap; color:var(--text2);
+}
+.tabbtn.active{background:var(--accent); color:#fff; border-color:var(--accent);}
+.divider{border:none; border-top:1px solid var(--border); margin:12px 0;}
+.small{font-size:12px; color:var(--muted);}
+.loading{text-align:center; padding:30px; color:var(--muted);}
+a{color:var(--accent);}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1 id="pageTitle">📱 Mobile Shop</h1>
+    <div class="sub" id="pageSub">Shop management</div>
+  </div>
+  <div id="statusDot" style="font-size:11px;color:var(--muted)"></div>
+</header>
+
+<main id="main">
+  <div class="loading" id="loadingMsg">Loading data...</div>
+</main>
+
+<div class="navwrap">
+  <div class="navinner">
+    <button class="navbtn" data-page="dashboard"><span class="ic">📊</span>Home</button>
+    <button class="navbtn" data-page="stock"><span class="ic">📦</span>Stock</button>
+    <button class="navbtn" data-page="entry"><span class="ic">➕</span>Entry</button>
+    <button class="navbtn" data-page="sell"><span class="ic">💰</span>Sell</button>
+    <button class="navbtn" data-page="more"><span class="ic">☰</span>More</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ---------- Storage helpers (browser localStorage — works fully offline, no internet needed) ----------
+const STORAGE_PREFIX = 'mobileShopApp_';
+let mobiles = [];   // {id, imei, model, brand, condition, purchasePrice, purchaseDate, supplier, status, notes}
+let sales = [];      // {id, mobileId, salePrice, saleDate, customerName, customerPhone, profit}
+let expenses = [];   // {id, date, description, amount}
+let contacts = [];   // {id, name, phone, type, notes}
+
+function lsGet(key){
+  try{
+    const raw = localStorage.getItem(STORAGE_PREFIX + key);
+    return raw ? JSON.parse(raw) : null;
+  }catch(err){ console.error('read error', err); return null; }
+}
+function lsSet(key, value){
+  try{
+    localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(value));
+    return true;
+  }catch(err){ console.error('write error', err); return false; }
+}
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function fmt(n){ return 'Rs ' + Number(n||0).toLocaleString('en-PK'); }
+function today(){ return new Date().toISOString().slice(0,10); }
+function currentMonthKey(){ return today().slice(0,7); } // "YYYY-MM"
+function monthKeyOf(dateStr){ return (dateStr||'').slice(0,7); }
+function monthLabel(mo){
+  if(!mo) return '—';
+  const parts = mo.split('-');
+  const names = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return names[Number(parts[1])-1] + ' ' + parts[0];
+}
+
+async function loadAll(){
+  try{
+    mobiles = lsGet('mobiles') || [];
+    sales = lsGet('sales') || [];
+    expenses = lsGet('expenses') || [];
+    contacts = lsGet('contacts') || [];
+  }catch(err){
+    console.error('load error', err);
+  }
+  render();
+}
+async function saveMobiles(){ if(!lsSet('mobiles', mobiles)) toast('Save error!'); }
+async function saveSales(){ if(!lsSet('sales', sales)) toast('Save error!'); }
+async function saveExpenses(){ if(!lsSet('expenses', expenses)) toast('Save error!'); }
+async function saveContacts(){ if(!lsSet('contacts', contacts)) toast('Save error!'); }
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+// ---------- Routing ----------
+let currentPage = 'dashboard';
+let stockFilterTab = 'instock';
+let moreTab = 'expenses';
+
+function go(page){
+  currentPage = page;
+  document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active', b.dataset.page===page));
+  render();
+}
+document.querySelectorAll('.navbtn').forEach(b=> b.addEventListener('click', ()=>go(b.dataset.page)) );
+
+function render(){
+  const main = document.getElementById('main');
+  const titleEl = document.getElementById('pageTitle');
+  const subEl = document.getElementById('pageSub');
+  let html = '';
+  if(currentPage==='dashboard'){ titleEl.textContent='📊 Dashboard'; subEl.textContent='Aaj ka khulasa'; html = renderDashboard(); }
+  else if(currentPage==='stock'){ titleEl.textContent='📦 Stock'; subEl.textContent='Mojooda mobiles'; html = renderStock(); }
+  else if(currentPage==='entry'){ titleEl.textContent='➕ Mobile Entry'; subEl.textContent='Naya mobile add karein'; html = renderEntry(); }
+  else if(currentPage==='sell'){ titleEl.textContent='💰 Sell Mobile'; subEl.textContent='Mobile bechain'; html = renderSell(); }
+  else if(currentPage==='sold'){ titleEl.textContent='✅ Sold Mobiles'; subEl.textContent='Becha hua stock'; html = renderSold(); }
+  else if(currentPage==='search'){ titleEl.textContent='🔍 Search'; subEl.textContent='Model / IMEI dhoondein'; html = renderSearch(); }
+  else if(currentPage==='contacts'){ titleEl.textContent='👥 Customers/Suppliers'; subEl.textContent='Record'; html = renderContacts(); }
+  else if(currentPage==='expenses'){ titleEl.textContent='💵 Daily Expenses'; subEl.textContent='Rozana kharcha'; html = renderExpenses(); }
+  else if(currentPage==='reports'){ titleEl.textContent='📊 Sales & Profit'; subEl.textContent='Report'; html = renderReports(); }
+  else if(currentPage==='backup'){ titleEl.textContent='💾 Backup/Restore'; subEl.textContent='Data mehfooz karein'; html = renderBackup(); }
+  else if(currentPage==='more'){ titleEl.textContent='☰ More'; subEl.textContent='Baqi options'; html = renderMore(); }
+  main.innerHTML = html;
+  attachHandlers();
+}
+
+// ---------- Dashboard ----------
+function renderDashboard(){
+  const inStock = mobiles.filter(m=>m.status==='in_stock');
+  const todayStr = today();
+  const mKey = currentMonthKey();
+  const todaySales = sales.filter(s=>s.saleDate===todayStr);
+  const todayExpenses = expenses.filter(e=>e.date===todayStr).reduce((a,b)=>a+Number(b.amount),0);
+  const monthSales = sales.filter(s=> monthKeyOf(s.saleDate)===mKey);
+  const monthExpArr = expenses.filter(e=> monthKeyOf(e.date)===mKey);
+  const monthGrossProfit = monthSales.reduce((a,b)=>a+Number(b.profit||0),0);
+  const monthExpenses = monthExpArr.reduce((a,b)=>a+Number(b.amount),0);
+  const monthNet = monthGrossProfit - monthExpenses;
+  const todayGross = todaySales.reduce((a,b)=>a+Number(b.profit||0),0);
+
+  return `
+  <div class="grid2">
+    <div class="stat"><div class="num">${inStock.length}</div><div class="lbl">📦 Stock mein</div></div>
+    <div class="stat"><div class="num">${sales.length}</div><div class="lbl">✅ Total Sold</div></div>
+    <div class="stat profit"><div class="num">${fmt(monthGrossProfit)}</div><div class="lbl">${monthLabel(mKey)} Gross Profit</div></div>
+    <div class="stat expense"><div class="num">${fmt(monthExpenses)}</div><div class="lbl">${monthLabel(mKey)} Kharcha</div></div>
+  </div>
+  <div class="card" style="margin-top:12px;">
+    <h2>💸 Net Profit (${monthLabel(mKey)})</h2>
+    <div class="row" style="text-align:center;">
+      <div><div class="small">Gross Profit</div><div style="font-weight:700;color:var(--success)">${fmt(monthGrossProfit)}</div></div>
+      <div><div class="small">− Expenses</div><div style="font-weight:700;color:var(--danger)">${fmt(monthExpenses)}</div></div>
+      <div><div class="small">= Net Profit</div><div style="font-weight:700;color:var(--accent)">${fmt(monthNet)}</div></div>
+    </div>
+    <div class="small" style="margin-top:8px; text-align:center;">Har nayi mahine ki 1 tareekh se yeh dobara 0 se shuru hota hai · Purana record "Reports" mein mehfooz rehta hai</div>
+  </div>
+  <div class="card">
+    <h2>Aaj ki Sales (${todaySales.length})</h2>
+    ${todaySales.length? todaySales.map(s=>{
+      const m = mobiles.find(x=>x.id===s.mobileId);
+      return `<div class="item"><div class="item-top">
+        <div><div class="item-title">${m?m.model:'—'}</div><div class="item-sub">${s.customerName||'—'} · ${fmt(s.salePrice)}</div></div>
+        <span class="badge badge-sold">Profit ${fmt(s.profit)}</span>
+      </div></div>`;
+    }).join('') : '<div class="empty">Aaj koi sale nahi hui.</div>'}
+  </div>
+  <div class="grid2" style="margin-top:12px;">
+    <div class="stat"><div class="num" style="color:var(--success)">${fmt(todayGross)}</div><div class="lbl">Aaj ka Gross Profit</div></div>
+    <div class="stat"><div class="num" style="color:var(--danger)">${fmt(todayExpenses)}</div><div class="lbl">Aaj ka Kharcha</div></div>
+  </div>
+  `;
+}
+
+// ---------- Mobile Entry ----------
+function renderEntry(){
+  return `
+  <div class="card">
+    <h2>➕ Naya Mobile Entry</h2>
+    <label>Model Name *</label>
+    <input id="f_model" placeholder="e.g. iPhone 13 128GB">
+    <label>Brand</label>
+    <input id="f_brand" placeholder="e.g. Apple">
+    <label>IMEI Number *</label>
+    <input id="f_imei" placeholder="15 digit IMEI">
+    <label>Condition</label>
+    <select id="f_condition">
+      <option>New</option><option>Used - Excellent</option><option>Used - Good</option><option>Used - Fair</option>
+    </select>
+    <label>Purchase Price (Rs) *</label>
+    <input id="f_price" type="number" placeholder="0">
+    <label>Purchase Date</label>
+    <input id="f_date" type="date" value="${today()}">
+    <label>Supplier Name</label>
+    <input id="f_supplier" placeholder="Supplier ka naam">
+    <label>Notes</label>
+    <textarea id="f_notes" placeholder="Koi additional detail..."></textarea>
+    <button class="btn-primary" style="margin-top:12px;" onclick="addMobile()">Stock mein Add Karein</button>
+  </div>
+  `;
+}
+window.addMobile = async function(){
+  const model = document.getElementById('f_model').value.trim();
+  const imei = document.getElementById('f_imei').value.trim();
+  const price = document.getElementById('f_price').value;
+  if(!model || !imei || !price){ toast('Model, IMEI aur Price zaroori hain!'); return; }
+  if(mobiles.some(m=>m.imei===imei)){ toast('Yeh IMEI pehle se maujood hai!'); return; }
+  const entry = {
+    id: uid(), model, brand: document.getElementById('f_brand').value.trim(),
+    imei, condition: document.getElementById('f_condition').value,
+    purchasePrice: Number(price), purchaseDate: document.getElementById('f_date').value || today(),
+    supplier: document.getElementById('f_supplier').value.trim(),
+    notes: document.getElementById('f_notes').value.trim(),
+    status: 'in_stock'
+  };
+  mobiles.push(entry);
+  await saveMobiles();
+  toast('✅ Mobile stock mein add ho gaya!');
+  go('stock');
+};
+
+// ---------- Stock ----------
+function renderStock(){
+  const list = mobiles.filter(m=>m.status==='in_stock');
+  return `
+  <div class="searchbox"><input id="stockSearch" placeholder="🔍 Model ya IMEI se search karein..." oninput="filterStock()"></div>
+  <div id="stockList">${renderStockItems(list)}</div>
+  `;
+}
+function renderStockItems(list){
+  if(!list.length) return '<div class="empty">Stock mein koi mobile nahi. "Entry" se add karein.</div>';
+  return list.map(m=>`
+    <div class="item">
+      <div class="item-top">
+        <div>
+          <div class="item-title">${m.model}</div>
+          <div class="item-sub">${m.brand||''} · IMEI: ${m.imei}</div>
+          <div class="item-sub">Purchase: ${fmt(m.purchasePrice)} · ${m.purchaseDate}</div>
+          ${m.supplier?`<div class="item-sub">Supplier: ${m.supplier}</div>`:''}
+        </div>
+        <span class="badge badge-stock">In Stock</span>
+      </div>
+      <div class="item-actions">
+        <button class="btn-outline btn-sm" onclick="quickSell('${m.id}')">💰 Sell</button>
+        <button class="btn-danger btn-sm" onclick="deleteMobile('${m.id}')">🗑 Delete</button>
+      </div>
+    </div>
+  `).join('');
+}
+window.filterStock = function(){
+  const q = document.getElementById('stockSearch').value.toLowerCase();
+  const list = mobiles.filter(m=>m.status==='in_stock' && (m.model.toLowerCase().includes(q) || m.imei.includes(q)));
+  document.getElementById('stockList').innerHTML = renderStockItems(list);
+};
+window.deleteMobile = async function(id){
+  if(!confirm('Yeh entry delete karni hai?')) return;
+  mobiles = mobiles.filter(m=>m.id!==id);
+  await saveMobiles();
+  render();
+  toast('Delete ho gaya');
+};
+window.quickSell = function(id){
+  go('sell');
+  setTimeout(()=>{ document.getElementById('sellMobileSelect').value = id; updateSellPreview(); }, 0);
+};
+
+// ---------- Sell ----------
+function renderSell(){
+  const inStock = mobiles.filter(m=>m.status==='in_stock');
+  if(!inStock.length){
+    return '<div class="card empty">Stock mein koi mobile nahi. Pehle Entry karein.</div>';
+  }
+  return `
+  <div class="card">
+    <h2>💰 Mobile Bechain</h2>
+    <label>Mobile Select Karein *</label>
+    <select id="sellMobileSelect" onchange="updateSellPreview()">
+      <option value="">-- Select --</option>
+      ${inStock.map(m=>`<option value="${m.id}">${m.model} (${m.imei})</option>`).join('')}
+    </select>
+    <div id="sellPreview" class="small" style="margin-top:6px;"></div>
+    <label>Sale Price (Rs) *</label>
+    <input id="s_price" type="number" placeholder="0" oninput="updateSellPreview()">
+    <label>Sale Date</label>
+    <input id="s_date" type="date" value="${today()}">
+    <label>Customer Name</label>
+    <input id="s_cname" placeholder="Customer ka naam">
+    <label>Customer Phone</label>
+    <input id="s_cphone" placeholder="03xx-xxxxxxx">
+    <div class="card" style="background:var(--accent-bg); border:none; margin-top:10px;">
+      <div class="small">Profit Preview</div>
+      <div id="profitPreview" style="font-weight:700; font-size:16px;">Rs 0</div>
+    </div>
+    <button class="btn-primary" style="margin-top:12px;" onclick="confirmSell()">Sale Confirm Karein</button>
+  </div>
+  `;
+}
+function updateSellPreview(){
+  const id = document.getElementById('sellMobileSelect').value;
+  const m = mobiles.find(x=>x.id===id);
+  const priceEl = document.getElementById('s_price');
+  const preview = document.getElementById('sellPreview');
+  const profitPreview = document.getElementById('profitPreview');
+  if(m){ preview.textContent = `Purchase price: ${fmt(m.purchasePrice)}`; }
+  else{ preview.textContent=''; }
+  const sp = Number(priceEl.value||0);
+  const pp = m? Number(m.purchasePrice): 0;
+  profitPreview.textContent = fmt(sp-pp);
+  profitPreview.style.color = (sp-pp)>=0 ? 'var(--success)' : 'var(--danger)';
+}
+window.updateSellPreview = updateSellPreview;
+window.confirmSell = async function(){
+  const id = document.getElementById('sellMobileSelect').value;
+  const price = document.getElementById('s_price').value;
+  if(!id || !price){ toast('Mobile aur Sale Price zaroori hain!'); return; }
+  const m = mobiles.find(x=>x.id===id);
+  if(!m){ toast('Mobile nahi mila'); return; }
+  const sale = {
+    id: uid(), mobileId: id, salePrice: Number(price),
+    saleDate: document.getElementById('s_date').value || today(),
+    customerName: document.getElementById('s_cname').value.trim(),
+    customerPhone: document.getElementById('s_cphone').value.trim(),
+    profit: Number(price) - Number(m.purchasePrice)
+  };
+  sales.push(sale);
+  m.status = 'sold';
+  await saveMobiles();
+  await saveSales();
+  toast('✅ Sale confirm ho gayi!');
+  go('sold');
+};
+
+// ---------- Sold ----------
+function renderSold(){
+  if(!sales.length) return '<div class="card empty">Abhi tak koi mobile sold nahi hua.</div>';
+  const sorted = [...sales].sort((a,b)=> (b.saleDate||'').localeCompare(a.saleDate||''));
+  return `<div>${sorted.map(s=>{
+    const m = mobiles.find(x=>x.id===s.mobileId);
+    return `<div class="item">
+      <div class="item-top">
+        <div>
+          <div class="item-title">${m?m.model:'(deleted)'}</div>
+          <div class="item-sub">${m?m.imei:''}</div>
+          <div class="item-sub">Sold: ${fmt(s.salePrice)} on ${s.saleDate}</div>
+          <div class="item-sub">Customer: ${s.customerName||'—'} ${s.customerPhone?('· '+s.customerPhone):''}</div>
+        </div>
+        <span class="badge ${s.profit>=0?'badge-sold':'badge-stock'}">${s.profit>=0?'+':''}${fmt(s.profit)}</span>
+      </div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+// ---------- Search ----------
+function renderSearch(){
+  return `
+  <div class="searchbox"><input id="globalSearch" placeholder="🔍 Model ya IMEI type karein..." oninput="doGlobalSearch()"></div>
+  <div id="searchResults"><div class="empty">Search karne k liye type karein.</div></div>
+  `;
+}
+window.doGlobalSearch = function(){
+  const q = document.getElementById('globalSearch').value.toLowerCase().trim();
+  const box = document.getElementById('searchResults');
+  if(!q){ box.innerHTML = '<div class="empty">Search karne k liye type karein.</div>'; return; }
+  const results = mobiles.filter(m=> m.model.toLowerCase().includes(q) || m.imei.includes(q));
+  if(!results.length){ box.innerHTML = '<div class="empty">Koi result nahi mila.</div>'; return; }
+  box.innerHTML = results.map(m=>{
+    const sale = sales.find(s=>s.mobileId===m.id);
+    return `<div class="item">
+      <div class="item-top">
+        <div>
+          <div class="item-title">${m.model}</div>
+          <div class="item-sub">IMEI: ${m.imei} · ${m.brand||''}</div>
+          <div class="item-sub">Purchase: ${fmt(m.purchasePrice)} · ${m.purchaseDate}</div>
+          ${sale? `<div class="item-sub">Sold: ${fmt(sale.salePrice)} on ${sale.saleDate}</div>`:''}
+        </div>
+        <span class="badge ${m.status==='in_stock'?'badge-stock':'badge-sold'}">${m.status==='in_stock'?'In Stock':'Sold'}</span>
+      </div>
+    </div>`;
+  }).join('');
+};
+
+// ---------- Contacts ----------
+function renderContacts(){
+  return `
+  <div class="card">
+    <h2>👥 Naya Record Add Karein</h2>
+    <label>Naam *</label>
+    <input id="c_name" placeholder="Naam">
+    <label>Phone</label>
+    <input id="c_phone" placeholder="03xx-xxxxxxx">
+    <label>Type</label>
+    <select id="c_type"><option value="customer">Customer</option><option value="supplier">Supplier</option></select>
+    <label>Notes</label>
+    <textarea id="c_notes" placeholder="Koi note..."></textarea>
+    <button class="btn-primary" style="margin-top:10px;" onclick="addContact()">Add Karein</button>
+  </div>
+  <div class="tabbar">
+    <button class="tabbtn ${moreTab==='customer'?'active':''}" onclick="setContactTab('customer')">Customers</button>
+    <button class="tabbtn ${moreTab==='supplier'?'active':''}" onclick="setContactTab('supplier')">Suppliers</button>
+  </div>
+  <div id="contactList">${renderContactList()}</div>
+  `;
+}
+window.setContactTab = function(t){ moreTab = t; render(); };
+function renderContactList(){
+  const filterType = moreTab==='supplier' ? 'supplier' : 'customer';
+  const list = contacts.filter(c=>c.type===filterType);
+  if(!list.length) return '<div class="empty">Koi record nahi.</div>';
+  return list.map(c=>`
+    <div class="item">
+      <div class="item-top">
+        <div><div class="item-title">${c.name}</div><div class="item-sub">${c.phone||'—'}</div>${c.notes?`<div class="item-sub">${c.notes}</div>`:''}</div>
+        <button class="btn-danger btn-sm" onclick="deleteContact('${c.id}')">🗑</button>
+      </div>
+    </div>
+  `).join('');
+}
+window.addContact = async function(){
+  const name = document.getElementById('c_name').value.trim();
+  if(!name){ toast('Naam zaroori hai!'); return; }
+  contacts.push({
+    id: uid(), name, phone: document.getElementById('c_phone').value.trim(),
+    type: document.getElementById('c_type').value, notes: document.getElementById('c_notes').value.trim()
+  });
+  await saveContacts();
+  toast('✅ Add ho gaya');
+  render();
+};
+window.deleteContact = async function(id){
+  contacts = contacts.filter(c=>c.id!==id);
+  await saveContacts();
+  render();
+};
+
+// ---------- Expenses ----------
+let expenseViewMonth = null; // null = current month (auto-resolves, resets automatically on day 1 of new month)
+function renderExpenses(){
+  const mKey = currentMonthKey();
+  if(!expenseViewMonth) expenseViewMonth = mKey;
+  const totalToday = expenses.filter(e=>e.date===today()).reduce((a,b)=>a+Number(b.amount),0);
+  const monthExpenses = expenses.filter(e=> monthKeyOf(e.date)===expenseViewMonth);
+  const totalMonth = monthExpenses.reduce((a,b)=>a+Number(b.amount),0);
+  const sorted = [...monthExpenses].sort((a,b)=> (b.date||'').localeCompare(a.date||''));
+  // Every month that has at least one entry, plus the current month, stays selectable — old months are never deleted, just no longer counted in the active total.
+  const allMonths = Array.from(new Set([mKey, ...expenses.map(e=>monthKeyOf(e.date))])).filter(Boolean).sort().reverse();
+
+  return `
+  <div class="card">
+    <h2>💵 Naya Kharcha Add Karein</h2>
+    <label>Description *</label>
+    <input id="e_desc" placeholder="e.g. Dukaan ka kiraya, bijli bill...">
+    <label>Amount (Rs) *</label>
+    <input id="e_amount" type="number" placeholder="0">
+    <label>Date</label>
+    <input id="e_date" type="date" value="${today()}">
+    <button class="btn-primary" style="margin-top:10px;" onclick="addExpense()">Add Karein</button>
+  </div>
+  <div class="grid2" style="margin-bottom:12px;">
+    <div class="stat"><div class="num" style="color:var(--danger)">${fmt(totalToday)}</div><div class="lbl">Aaj ka Total Kharcha</div></div>
+    <div class="stat"><div class="num" style="color:var(--danger)">${fmt(totalMonth)}</div><div class="lbl">${monthLabel(expenseViewMonth)} ka Total</div></div>
+  </div>
+  <div class="tabbar">
+    ${allMonths.map(mo=>`<button class="tabbtn ${mo===expenseViewMonth?'active':''}" onclick="setExpenseMonth('${mo}')">${monthLabel(mo)}</button>`).join('')}
+  </div>
+  <div>${sorted.length? sorted.map(e=>`
+    <div class="item"><div class="item-top">
+      <div><div class="item-title">${e.description}</div><div class="item-sub">${e.date}</div></div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="badge" style="background:var(--danger-bg);color:var(--danger);">${fmt(e.amount)}</span>
+        <button class="btn-danger btn-sm" onclick="deleteExpense('${e.id}')">🗑</button>
+      </div>
+    </div></div>
+  `).join('') : `<div class="empty">${monthLabel(expenseViewMonth)} mein koi kharcha record nahi.</div>`}</div>
+  `;
+}
+window.setExpenseMonth = function(mo){ expenseViewMonth = mo; render(); };
+window.addExpense = async function(){
+  const desc = document.getElementById('e_desc').value.trim();
+  const amount = document.getElementById('e_amount').value;
+  if(!desc || !amount){ toast('Description aur Amount zaroori hain!'); return; }
+  const date = document.getElementById('e_date').value || today();
+  expenses.push({ id: uid(), description: desc, amount: Number(amount), date });
+  await saveExpenses();
+  expenseViewMonth = monthKeyOf(date);
+  toast('✅ Kharcha add ho gaya');
+  render();
+};
+window.deleteExpense = async function(id){
+  expenses = expenses.filter(e=>e.id!==id);
+  await saveExpenses();
+  render();
+};
+
+// ---------- Reports ----------
+function renderReports(){
+  const mKey = currentMonthKey();
+  const monthSales = sales.filter(s=> monthKeyOf(s.saleDate)===mKey);
+  const monthExpArr = expenses.filter(e=> monthKeyOf(e.date)===mKey);
+  const monthGross = monthSales.reduce((a,b)=>a+Number(b.profit||0),0);
+  const monthExp = monthExpArr.reduce((a,b)=>a+Number(b.amount),0);
+  const monthNet = monthGross - monthExp;
+
+  const totalGross = sales.reduce((a,b)=>a+Number(b.profit||0),0);
+  const totalExp = expenses.reduce((a,b)=>a+Number(b.amount),0);
+  const net = totalGross - totalExp;
+  const totalRevenue = sales.reduce((a,b)=>a+Number(b.salePrice||0),0);
+  const totalCost = sales.reduce((a,b)=>{ const m=mobiles.find(x=>x.id===b.mobileId); return a + (m?Number(m.purchasePrice):0); },0);
+
+  // monthly breakdown — combines sales + expenses per month. Nothing is ever deleted:
+  // each past month simply stays here as a saved record once the new month starts.
+  const byMonth = {};
+  sales.forEach(s=>{
+    const mo = monthKeyOf(s.saleDate);
+    byMonth[mo] = byMonth[mo] || {revenue:0, profit:0, count:0, expense:0};
+    byMonth[mo].revenue += Number(s.salePrice);
+    byMonth[mo].profit += Number(s.profit);
+    byMonth[mo].count += 1;
+  });
+  expenses.forEach(e=>{
+    const mo = monthKeyOf(e.date);
+    byMonth[mo] = byMonth[mo] || {revenue:0, profit:0, count:0, expense:0};
+    byMonth[mo].expense += Number(e.amount);
+  });
+  const months = Object.keys(byMonth).filter(Boolean).sort().reverse();
+
+  return `
+  <div class="card" style="text-align:center;">
+    <h2>📅 ${monthLabel(mKey)} — Is Mahine ka Khulasa</h2>
+    <div class="row" style="text-align:center;">
+      <div><div class="small">Gross Profit</div><div style="font-weight:700;color:var(--success)">${fmt(monthGross)}</div></div>
+      <div><div class="small">− Expenses</div><div style="font-weight:700;color:var(--danger)">${fmt(monthExp)}</div></div>
+      <div><div class="small">= Net Profit</div><div style="font-weight:700;color:var(--accent)">${fmt(monthNet)}</div></div>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:12px;">
+    <div class="stat"><div class="num">${fmt(totalRevenue)}</div><div class="lbl">Total Sales Revenue (Overall)</div></div>
+    <div class="stat"><div class="num">${fmt(totalCost)}</div><div class="lbl">Total Purchase Cost (Overall)</div></div>
+    <div class="stat profit"><div class="num">${fmt(totalGross)}</div><div class="lbl">Gross Profit (Overall)</div></div>
+    <div class="stat expense"><div class="num">${fmt(totalExp)}</div><div class="lbl">Total Expenses (Overall)</div></div>
+  </div>
+  <div class="card" style="margin-top:12px; text-align:center;">
+    <h2>💸 Net Profit (Sab Mahino ka / Lifetime)</h2>
+    <div style="font-size:24px; font-weight:700; color:var(--accent);">${fmt(net)}</div>
+    <div class="small">Gross Profit − Expenses</div>
+  </div>
+  <div class="card">
+    <h2>🗂 Mahwaar Record (Archive)</h2>
+    ${months.length? months.map(mo=>`
+      <div class="item"><div class="item-top">
+        <div><div class="item-title">${monthLabel(mo)}</div><div class="item-sub">${byMonth[mo].count} mobiles sold</div></div>
+        <div style="text-align:right;">
+          <div class="small">Revenue: ${fmt(byMonth[mo].revenue)}</div>
+          <div style="font-weight:600; color:var(--success);">Profit: ${fmt(byMonth[mo].profit)}</div>
+          <div style="font-weight:600; color:var(--danger);">Kharcha: ${fmt(byMonth[mo].expense)}</div>
+          <div style="font-weight:700; color:var(--accent);">Net: ${fmt(byMonth[mo].profit - byMonth[mo].expense)}</div>
+        </div>
+      </div></div>
+    `).join('') : '<div class="empty">Abhi tak koi record nahi.</div>'}
+  </div>
+  `;
+}
+
+// ---------- Backup/Restore ----------
+function renderBackup(){
+  return `
+  <div class="card">
+    <h2>💾 Backup</h2>
+    <p class="small">Apna poora data (stock, sales, expenses, contacts) ek file mein save karein.</p>
+    <button class="btn-primary" onclick="doBackup()">Backup Download Karein</button>
+  </div>
+  <div class="card">
+    <h2>📂 Restore</h2>
+    <p class="small">Pehle se save ki hui backup file select karke data wapas load karein. Yeh mojooda data ko replace kar dega.</p>
+    <input type="file" id="restoreFile" accept=".json">
+    <button class="btn-outline" style="margin-top:10px; width:100%;" onclick="doRestore()">Restore Karein</button>
+  </div>
+  <div class="card">
+    <h3>Data Summary</h3>
+    <div class="small">Mobiles: ${mobiles.length} · Sales: ${sales.length} · Expenses: ${expenses.length} · Contacts: ${contacts.length}</div>
+  </div>
+  `;
+}
+window.doBackup = function(){
+  const data = { mobiles, sales, expenses, contacts, exportedAt: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `mobile-shop-backup-${today()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('✅ Backup download ho gayi');
+};
+window.doRestore = async function(){
+  const fileInput = document.getElementById('restoreFile');
+  const file = fileInput.files[0];
+  if(!file){ toast('Pehle file select karein!'); return; }
+  if(!confirm('Yeh mojooda data ko overwrite kar dega. Confirm?')) return;
+  try{
+    const text = await file.text();
+    const data = JSON.parse(text);
+    mobiles = data.mobiles || [];
+    sales = data.sales || [];
+    expenses = data.expenses || [];
+    contacts = data.contacts || [];
+    await Promise.all([saveMobiles(), saveSales(), saveExpenses(), saveContacts()]);
+    toast('✅ Data restore ho gaya');
+    go('dashboard');
+  }catch(err){
+    toast('❌ Invalid backup file');
+  }
+};
+
+// ---------- More menu ----------
+function renderMore(){
+  return `
+  <div class="card" style="padding:0; overflow:hidden;">
+    ${moreMenuItem('✅','Sold Mobiles','sold')}
+    ${moreMenuItem('🔍','Model / IMEI Search','search')}
+    ${moreMenuItem('👥','Customer/Supplier Record','contacts')}
+    ${moreMenuItem('💵','Daily Expenses','expenses')}
+    ${moreMenuItem('📊','Sales & Profit Report','reports')}
+    ${moreMenuItem('💾','Backup / Restore','backup')}
+  </div>
+  `;
+}
+function moreMenuItem(icon, label, page){
+  return `<div onclick="go('${page}')" style="display:flex; align-items:center; gap:12px; padding:14px; border-bottom:1px solid var(--border); cursor:pointer;">
+    <span style="font-size:20px;">${icon}</span><span style="font-weight:500;">${label}</span>
+    <span style="margin-left:auto; color:var(--muted);">›</span>
+  </div>`;
+}
+
+function attachHandlers(){}
+
+// ---------- Init ----------
+loadAll();
+</script>
+</body>
+</html>
